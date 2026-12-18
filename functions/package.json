@@ -1,5 +1,5 @@
 {
-  "name": "summit-raffle-functions",
+  "name": "office-raffle-functions",
   "description": "Cloud Functions for Summit Raffle (secure ticket allocation & cryptographic winner drawing)",
   "main": "index.js",
   "engines": {
