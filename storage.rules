@@ -1,0 +1,69 @@
+rules_version = '2';
+// Generated from rules/storage.rules.tmpl by scripts/sync-config.js. Edit config.env instead.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Values come from config.env
+    function allowedWorkspaceDomain() {
+      return '';
+    }
+
+    function allowedAppId() {
+      return '';
+    }
+
+    function bootstrapAdmins() {
+      return [
+      ];
+    }
+
+    function isSignedInWithGoogle() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isWorkspaceUser() {
+      return isSignedInWithGoogle()
+        && userEmail().matches('^[^@]+@[^@]+$')
+        && userEmail().split('@')[1] == allowedWorkspaceDomain();
+    }
+
+    function configPath(appId) {
+      return /databases/(default)/documents/artifacts/$(appId)/public/data/raffle_settings/config;
+    }
+
+    function isAdmin(appId) {
+      return isWorkspaceUser() && (
+        userEmail() in bootstrapAdmins()
+        || (
+          firestore.exists(configPath(appId))
+          && firestore.get(configPath(appId)).data.adminEmails is list
+          && userEmail() in firestore.get(configPath(appId)).data.adminEmails
+        )
+      );
+    }
+
+    match /artifacts/{appId}/prizes/{prizeId} {
+      allow read: if appId == allowedAppId() && isWorkspaceUser();
+      allow write: if appId == allowedAppId()
+        && isAdmin(appId)
+        && (
+          request.resource == null
+          || (
+            request.resource.size < 5 * 1024 * 1024
+            && request.resource.contentType.matches('image/.*')
+          )
+        );
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

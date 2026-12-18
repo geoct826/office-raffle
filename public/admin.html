@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Raffle — Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand & Status -->
+        <div class="flex items-center justify-between sm:justify-start gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+              </svg>
+            </div>
+            <div>
+              <h1 id="header-raffle-title" data-default-title class="text-lg font-bold tracking-tight text-slate-900 leading-tight">Office Raffle</h1>
+              <p class="text-xs text-slate-500 hidden sm:block">Admin Panel</p>
+            </div>
+          </div>
+
+          <div id="header-status-container" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-slate-50 border-slate-200 text-slate-600">
+            Ready
+          </div>
+        </div>
+
+        <!-- User Indicator & Back to Participant Link -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 self-stretch sm:self-auto">
+          <div id="header-user-badge" class="hidden items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span id="header-user-email" class="font-medium text-slate-700 truncate max-w-[180px]"></span>
+            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-bold text-[10px] uppercase tracking-wider">Admin</span>
+          </div>
+
+          <a
+            href="/"
+            class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all text-center"
+          >
+            ← Back to Participant
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Admin Sign-In Card (shown when signed out) -->
+    <div id="admin-signin-card" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
+      <h2 class="text-xl font-bold text-slate-900 mb-1">Admin Sign-In</h2>
+      <p class="text-sm text-slate-500 mb-5">Sign in with an authorized <span data-company-domain></span> admin account.</p>
+
+      <button
+        type="button"
+        id="btn-google-signin"
+        class="w-full py-3 px-4 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-semibold rounded-xl border border-slate-300 shadow-sm transition text-sm flex items-center justify-center gap-3"
+      >
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+
+      <div id="google-auth-notice" class="hidden mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-left leading-relaxed"></div>
+    </div>
+
+    <!-- Unauthorized Card (shown when signed in as non-admin) -->
+    <div id="admin-unauthorized-card" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">Access Restricted</h2>
+      <p class="text-sm text-slate-500">Your account is not authorized to access the Admin Panel.</p>
+      <a href="/" class="inline-block px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition">
+        Go to Participant View
+      </a>
+    </div>
+
+    <!-- ==================== ADMIN PANEL ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+
+      <!-- Authorized Admins & Workspace Domain -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Google Workspace Domain Restriction (Enforced Server-Side) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Google Workspace Domain</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Enforced server-side in Firestore Security Rules and Cloud Functions.</p>
+          </div>
+          <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="text-sm font-semibold text-slate-800" data-company-domain></span>
+            <span class="ml-auto text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Locked</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Only verified Google accounts from <strong data-company-domain></strong> can sign in, allocate tickets, or be granted admin access.
+          </p>
+        </div>
+
+        <!-- Authorized Admins Management -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Authorized Admins</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Only these email addresses can access the Admin Panel and manage the raffle.</p>
+            </div>
+            <span id="admin-emails-count" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full self-start sm:self-auto">0 admins</span>
+          </div>
+
+          <form id="form-add-admin" class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="email"
+              id="admin-new-email"
+              required
+              data-domain-placeholder="new.admin"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition shrink-0"
+            >
+              Add Admin
+            </button>
+          </form>
+
+          <div id="admin-emails-list" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Schedule/Controls & Winner Selection -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Raffle Schedule & Controls -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Raffle Schedule & Controls</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Set automatic closing time or manually toggle status.</p>
+            </div>
+            <span id="admin-status-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+          </div>
+
+          <div class="space-y-3">
+            <label for="admin-raffle-title" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Raffle Title</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="admin-raffle-title"
+                maxlength="80"
+                data-default-title
+                placeholder="Office Raffle"
+                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                id="btn-save-title"
+                class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition shrink-0"
+              >
+                Save Title
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label for="admin-close-time" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Scheduled Close Date & Time</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="datetime-local"
+                id="admin-close-time"
+                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                id="btn-save-close-time"
+                class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition shrink-0"
+              >
+                Update Time
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="admin-default-tickets" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Default Tickets Per Person (1–25)</label>
+            <form id="form-default-tickets" class="flex gap-2">
+              <input
+                type="number"
+                id="admin-default-tickets"
+                min="1"
+                max="25"
+                required
+                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+              />
+              <button
+                type="submit"
+                id="btn-save-default-tickets"
+                class="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition shrink-0"
+              >
+                Save
+              </button>
+            </form>
+            <p id="admin-default-tickets-hint" class="text-[11px] text-slate-400">Can only be changed while the raffle is closed.</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              id="btn-close-raffle"
+              class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition shadow-sm"
+            >
+              Close Raffle Now
+            </button>
+            <button
+              type="button"
+              id="btn-reopen-raffle"
+              class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition shadow-sm"
+            >
+              Reopen Raffle
+            </button>
+          </div>
+        </div>
+
+        <!-- Winner Selection Controls -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Winner Selection</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Weighted random draw based on ticket entries. Close the raffle first to draw winners.</p>
+
+            <label class="mt-4 flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="admin-allow-multiple"
+                class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+              />
+              <span class="text-sm font-medium text-slate-700">Allow same person to win multiple prizes</span>
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              id="btn-draw-all"
+              class="flex-1 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              <span>Draw All Winners</span>
+            </button>
+            <button
+              type="button"
+              id="btn-clear-winners"
+              class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-semibold rounded-xl transition"
+            >
+              Clear Winners
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prize Management -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Prize Management</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Add, edit, remove, or individually draw winners for raffle prizes.</p>
+          </div>
+          <button
+            type="button"
+            id="btn-add-prize"
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition self-start sm:self-auto"
+          >
+            + Add Prize
+          </button>
+        </div>
+
+        <div id="admin-prizes-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+      </div>
+
+      <!-- Entry Tracking Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Participant & Entry Tracking</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Overview of all participants, ticket usage, and entries per prize.</p>
+          </div>
+          <button
+            type="button"
+            id="btn-refresh-participants"
+            class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition self-start sm:self-auto"
+          >
+            Refresh
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50">
+              <tr id="admin-table-head"></tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Prize Modal -->
+  <div id="prize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="prize-modal-title" class="text-lg font-bold text-slate-900">Add New Prize</h3>
+        <button type="button" id="btn-close-prize-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="form-save-prize" class="space-y-4">
+        <input type="hidden" id="prize-edit-id" />
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label for="prize-icon-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Icon</label>
+            <input
+              type="text"
+              id="prize-icon-input"
+              maxlength="4"
+              placeholder="🎁"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="col-span-3">
+            <label for="prize-title-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Prize Title</label>
+            <input
+              type="text"
+              id="prize-title-input"
+              required
+              placeholder="e.g., $50 Coffee Gift Card"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="prize-desc-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Description</label>
+          <textarea
+            id="prize-desc-input"
+            rows="3"
+            required
+            placeholder="Describe the prize details..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></textarea>
+        </div>
+        <div>
+          <label for="prize-photo-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Photo (Optional)</label>
+          <div id="prize-photo-preview-wrap" class="hidden mb-2 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img id="prize-photo-preview" alt="Prize preview" class="w-full h-36 object-cover" />
+            <button
+              type="button"
+              id="btn-remove-prize-photo"
+              class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold transition"
+            >
+              Remove
+            </button>
+          </div>
+          <input
+            type="file"
+            id="prize-photo-input"
+            accept="image/*"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Automatically resized & compressed. Replaces the emoji icon on prize cards.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-prize-modal" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            Cancel
+          </button>
+          <button type="submit" id="btn-save-prize-submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-xl transition">
+            Save Prize
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script type="module">
+    import {
+      APP_ID,
+      DEFAULT_ADMIN_EMAILS,
+      DEFAULT_ALLOWED_DOMAIN,
+      DEFAULT_RAFFLE_TITLE,
+      auth,
+      onAuthStateChanged,
+      signOut,
+      setDoc,
+      getDoc,
+      getDocs,
+      onSnapshot,
+      settingsDocRef,
+      prizesColRef,
+      prizeDocRef,
+      participantsColRef,
+      uploadBytes,
+      getDownloadURL,
+      deleteObject,
+      prizePhotoStorageRef,
+      drawWinnersFn,
+      clearWinnersFn,
+      deletePrizeFn,
+      deleteParticipantFn,
+      getDefaultCloseTimeISO,
+      normalizeEmail,
+      isUserAdmin,
+      isRaffleClosed,
+      escapeHtml,
+      toDateTimeLocalValue,
+      showToast,
+      showAuthNotice,
+      renderHeaderStatus,
+      signInWithGoogleWorkspace
+    } from './shared.js?v=3';
+
+    const state = {
+      currentUserEmail: null,
+      settings: {
+        raffleTitle: DEFAULT_RAFFLE_TITLE,
+        defaultTickets: 5,
+        isManuallyClosed: false,
+        closeTime: getDefaultCloseTimeISO(),
+        allowMultipleWins: false,
+        allowedDomain: DEFAULT_ALLOWED_DOMAIN,
+        adminEmails: [...DEFAULT_ADMIN_EMAILS]
+      },
+      prizes: [],
+      participants: {},
+      tickets: [],
+      participantsLoaded: false
+    };
+
+    let unsubSettings = null;
+    let unsubPrizes = null;
+    let isDrawing = false;
+
+    function detachListeners() {
+      if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+      if (unsubPrizes) { unsubPrizes(); unsubPrizes = null; }
+      state.participants = {};
+      state.tickets = [];
+      state.participantsLoaded = false;
+    }
+
+    async function loadParticipantsSnapshot(showFeedback = false) {
+      const btn = document.getElementById('btn-refresh-participants');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+      }
+      try {
+        const snap = await getDocs(participantsColRef());
+        const map = {};
+        const tickets = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          const key = normalizeEmail(data.email || d.id);
+          map[key] = { email: key, displayName: data.displayName || null, totalTickets: Number(data.totalTickets) || 0 };
+          if (Array.isArray(data.tickets)) {
+            for (const t of data.tickets) {
+              if (t && t.ticketNumber) {
+                tickets.push({
+                  ticketNumber: String(t.ticketNumber),
+                  email: key,
+                  prizeId: t.prizeId || null
+                });
+              }
+            }
+          }
+        });
+        state.participants = map;
+        state.tickets = tickets;
+        state.participantsLoaded = true;
+        renderAll();
+        if (showFeedback) showToast('Participant list refreshed.', 'info');
+      } catch (err) {
+        console.error('Failed to load participants:', err);
+        showToast('Failed to load participant entries.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = state.participantsLoaded ? 'Refresh' : 'Load Participants';
+        }
+      }
+    }
+
+    function attachAdminDataListeners() {
+      if (unsubPrizes) return;
+
+      unsubPrizes = onSnapshot(
+        prizesColRef(),
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.prizes = list;
+          renderAll();
+        },
+        (err) => console.error('Prizes listener error:', err)
+      );
+    }
+
+    async function ensureInitialConfigIfAdmin(email) {
+      if (!isUserAdmin(email, state.settings.adminEmails)) return;
+      try {
+        const snap = await getDoc(settingsDocRef());
+        if (!snap.exists()) {
+          await setDoc(settingsDocRef(), {
+            raffleTitle: state.settings.raffleTitle,
+            defaultTickets: state.settings.defaultTickets,
+            isManuallyClosed: false,
+            closeTime: getDefaultCloseTimeISO(),
+            allowMultipleWins: false,
+            allowedDomain: DEFAULT_ALLOWED_DOMAIN,
+            adminEmails: [...DEFAULT_ADMIN_EMAILS]
+          });
+        }
+      } catch (err) {
+        console.warn('Initial config seed skipped:', err);
+      }
+    }
+
+    async function persistSettings(partial) {
+      state.settings = { ...state.settings, ...partial };
+      await setDoc(settingsDocRef(), state.settings, { merge: true });
+      renderAll();
+    }
+
+    function getUsedTickets(email) {
+      const key = normalizeEmail(email);
+      const prizeIds = new Set(state.prizes.map((p) => p.id));
+      return state.tickets.filter((t) => t.email === key && prizeIds.has(t.prizeId)).length;
+    }
+
+    function getPrizeTotalEntries(prizeId) {
+      return state.tickets.filter((t) => t.prizeId === prizeId).length;
+    }
+
+    function getUserEntriesForPrize(email, prizeId) {
+      const key = normalizeEmail(email);
+      return state.tickets.filter((t) => t.email === key && t.prizeId === prizeId).length;
+    }
+
+    let prizePhotoPendingFile = null;
+    let prizePhotoRemoveRequested = false;
+    let prizePhotoPreviewObjectUrl = null;
+
+    function setPrizePhotoPreview(url) {
+      const wrap = document.getElementById('prize-photo-preview-wrap');
+      const img = document.getElementById('prize-photo-preview');
+      if (prizePhotoPreviewObjectUrl) {
+        URL.revokeObjectURL(prizePhotoPreviewObjectUrl);
+        prizePhotoPreviewObjectUrl = null;
+      }
+      if (url) {
+        img.src = url;
+        wrap.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function compressPrizeImage(file, maxDim = 600, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (webpBlob) => {
+              if (webpBlob && webpBlob.type === 'image/webp') {
+                resolve({ blob: webpBlob, contentType: 'image/webp' });
+                return;
+              }
+              canvas.toBlob(
+                (jpegBlob) =>
+                  jpegBlob
+                    ? resolve({ blob: jpegBlob, contentType: 'image/jpeg' })
+                    : reject(new Error('Failed to compress image.')),
+                'image/jpeg',
+                quality
+              );
+            },
+            'image/webp',
+            quality
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Could not read the selected image file.'));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    function openPrizeModal(prizeId = null) {
+      const modal = document.getElementById('prize-modal');
+      const titleEl = document.getElementById('prize-modal-title');
+      const idInput = document.getElementById('prize-edit-id');
+      const iconInput = document.getElementById('prize-icon-input');
+      const titleInput = document.getElementById('prize-title-input');
+      const descInput = document.getElementById('prize-desc-input');
+      const photoInput = document.getElementById('prize-photo-input');
+
+      prizePhotoPendingFile = null;
+      prizePhotoRemoveRequested = false;
+      if (photoInput) photoInput.value = '';
+
+      if (prizeId) {
+        const prize = state.prizes.find((p) => p.id === prizeId);
+        if (!prize) return;
+        titleEl.textContent = 'Edit Prize';
+        idInput.value = prize.id;
+        iconInput.value = prize.icon || '🎁';
+        titleInput.value = prize.title || '';
+        descInput.value = prize.description || '';
+        setPrizePhotoPreview(prize.imageUrl || null);
+      } else {
+        titleEl.textContent = 'Add New Prize';
+        idInput.value = '';
+        iconInput.value = '🎁';
+        titleInput.value = '';
+        descInput.value = '';
+        setPrizePhotoPreview(null);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrizeModal() {
+      const modal = document.getElementById('prize-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      prizePhotoPendingFile = null;
+      prizePhotoRemoveRequested = false;
+      setPrizePhotoPreview(null);
+    }
+
+    function renderAll() {
+      renderHeaderStatus(state.settings, state.prizes, 'Admin');
+
+      const signinCard = document.getElementById('admin-signin-card');
+      const unauthCard = document.getElementById('admin-unauthorized-card');
+      const adminView = document.getElementById('view-admin');
+      const userBadge = document.getElementById('header-user-badge');
+      const userEmailEl = document.getElementById('header-user-email');
+
+      const signedIn = Boolean(state.currentUserEmail);
+      const isAdmin = isUserAdmin(state.currentUserEmail, state.settings.adminEmails);
+
+      if (!signedIn) {
+        signinCard.classList.remove('hidden');
+        unauthCard.classList.add('hidden');
+        adminView.classList.add('hidden');
+        userBadge.classList.add('hidden');
+        userBadge.classList.remove('flex');
+        return;
+      }
+
+      userBadge.classList.remove('hidden');
+      userBadge.classList.add('flex');
+      userEmailEl.textContent = state.currentUserEmail;
+
+      if (!isAdmin) {
+        signinCard.classList.add('hidden');
+        unauthCard.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        return;
+      }
+
+      signinCard.classList.add('hidden');
+      unauthCard.classList.add('hidden');
+      adminView.classList.remove('hidden');
+
+      const closed = isRaffleClosed(state.settings);
+      const anyWinner = state.prizes.some((p) => Boolean(p.winner));
+
+      const statusPill = document.getElementById('admin-status-pill');
+      statusPill.className = closed
+        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700'
+        : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+      statusPill.textContent = closed ? 'Closed' : 'Open';
+
+      const titleInput = document.getElementById('admin-raffle-title');
+      if (document.activeElement !== titleInput) {
+        titleInput.value = state.settings.raffleTitle || DEFAULT_RAFFLE_TITLE;
+      }
+
+      const closeTimeInput = document.getElementById('admin-close-time');
+      if (document.activeElement !== closeTimeInput) {
+        closeTimeInput.value = toDateTimeLocalValue(state.settings.closeTime);
+      }
+
+      const defaultTicketsInput = document.getElementById('admin-default-tickets');
+      if (document.activeElement !== defaultTicketsInput) {
+        defaultTicketsInput.value = state.settings.defaultTickets || 5;
+      }
+      defaultTicketsInput.disabled = !closed;
+      document.getElementById('btn-save-default-tickets').disabled = !closed;
+      document.getElementById('admin-default-tickets-hint').textContent = closed
+        ? 'Raffle is closed — you can update default tickets for future sign-ins.'
+        : 'Locked while the raffle is open. Close the raffle first to change.';
+
+      document.getElementById('btn-close-raffle').disabled = closed;
+      document.getElementById('btn-reopen-raffle').disabled = !closed;
+      document.getElementById('admin-allow-multiple').checked = Boolean(state.settings.allowMultipleWins);
+      document.getElementById('btn-draw-all').disabled = !closed || state.prizes.length === 0 || isDrawing;
+      document.getElementById('btn-clear-winners').disabled = !anyWinner;
+
+      // Authorized Admins List
+      const admins = state.settings.adminEmails || DEFAULT_ADMIN_EMAILS;
+      document.getElementById('admin-emails-count').textContent = `${admins.length} admin${admins.length === 1 ? '' : 's'}`;
+      document.getElementById('admin-emails-list').innerHTML = admins.map((email) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium">
+          <span>${escapeHtml(email)}</span>
+          ${admins.length > 1 ? `
+            <button
+              type="button"
+              data-action="remove-admin"
+              data-email="${escapeHtml(email)}"
+              class="text-slate-400 hover:text-rose-600 transition font-bold ml-1"
+              title="Remove admin"
+            >&times;</button>
+          ` : ''}
+        </span>
+      `).join('');
+
+      // Prizes List
+      const prizesListEl = document.getElementById('admin-prizes-list');
+      if (state.prizes.length === 0) {
+        prizesListEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">No prizes yet. Click "+ Add Prize" to create one.</div>`;
+      } else {
+        prizesListEl.innerHTML = state.prizes.map((prize) => {
+          const totalEntries = getPrizeTotalEntries(prize.id);
+          return `
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white hover:bg-slate-50/70 transition">
+              <div class="flex items-start gap-3">
+                ${prize.imageUrl ? `
+                  <img src="${escapeHtml(prize.imageUrl)}" alt="${escapeHtml(prize.title)}" loading="lazy" decoding="async" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />
+                ` : `
+                  <div class="w-10 h-10 rounded-xl bg-indigo-50 text-xl flex items-center justify-center shrink-0">
+                    ${escapeHtml(prize.icon || '🎁')}
+                  </div>
+                `}
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHtml(prize.title)}</h4>
+                    ${state.participantsLoaded ? `<span class="text-xs font-medium text-slate-500">(${totalEntries} ${totalEntries === 1 ? 'ticket' : 'tickets'})</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(prize.description)}</p>
+                  ${prize.winner ? `
+                    <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                      🏆 Winner: ${escapeHtml(prize.winnerName || prize.winner)}${prize.winningTicketNumber ? ` (#${escapeHtml(prize.winningTicketNumber)})` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <button
+                  type="button"
+                  data-action="draw-single"
+                  data-prize-id="${escapeHtml(prize.id)}"
+                  ${!closed || (state.participantsLoaded && totalEntries === 0) ? 'disabled' : ''}
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed text-indigo-700 transition"
+                >
+                  ${prize.winner ? 'Redraw' : 'Draw'}
+                </button>
+                <button
+                  type="button"
+                  data-action="edit-prize"
+                  data-prize-id="${escapeHtml(prize.id)}"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  data-action="delete-prize"
+                  data-prize-id="${escapeHtml(prize.id)}"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Participant Tracking Table
+      const thead = document.getElementById('admin-table-head');
+      const tbody = document.getElementById('admin-table-body');
+      thead.innerHTML = `
+        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Participant</th>
+        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Used / Total</th>
+        ${state.prizes.map((p) => `
+          <th class="px-4 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            ${escapeHtml(p.icon || '🎁')} ${escapeHtml(p.title)}
+          </th>
+        `).join('')}
+        <th class="px-4 py-3 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
+      `;
+
+      const refreshBtn = document.getElementById('btn-refresh-participants');
+      if (refreshBtn && !refreshBtn.disabled) {
+        refreshBtn.textContent = state.participantsLoaded ? 'Refresh' : 'Load Participants';
+      }
+
+      const participantsList = Object.values(state.participants).sort((a, b) => a.email.localeCompare(b.email));
+      if (!state.participantsLoaded) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${3 + state.prizes.length}" class="px-4 py-8 text-center text-sm text-slate-500">
+              Click <strong>Load Participants</strong> to fetch participant and entry data.
+            </td>
+          </tr>
+        `;
+      } else if (participantsList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${3 + state.prizes.length}" class="px-4 py-8 text-center text-sm text-slate-500">
+              No participants have signed in yet.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = participantsList.map((p) => {
+          const used = getUsedTickets(p.email);
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-3 whitespace-nowrap">
+                <div class="font-medium text-slate-900">${escapeHtml(p.displayName || p.email)}</div>
+                ${p.displayName ? `<div class="text-xs text-slate-500">${escapeHtml(p.email)}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-lg text-xs font-semibold ${used === p.totalTickets ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">
+                  ${used} / ${p.totalTickets}
+                </span>
+              </td>
+              ${state.prizes.map((prize) => {
+                const count = getUserEntriesForPrize(p.email, prize.id);
+                const won = prize.winner && normalizeEmail(prize.winner) === p.email;
+                return `
+                  <td class="px-4 py-3 text-center whitespace-nowrap">
+                    <span class="${count > 0 ? 'font-bold text-indigo-600' : 'text-slate-300'}">${count}</span>
+                    ${won ? '<span class="ml-1" title="Winner">🏆</span>' : ''}
+                  </td>
+                `;
+              }).join('')}
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  data-action="delete-participant"
+                  data-email="${escapeHtml(p.email)}"
+                  class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('btn-google-signin').addEventListener('click', () => {
+      signInWithGoogleWorkspace();
+    });
+
+    document.getElementById('btn-save-title').addEventListener('click', async () => {
+      const title = (document.getElementById('admin-raffle-title')?.value || '').trim();
+      if (!title) { showToast('Please enter a raffle title.', 'warning'); return; }
+      try {
+        await persistSettings({ raffleTitle: title });
+        showToast('Raffle title updated.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to update raffle title.', 'error');
+      }
+    });
+
+    document.getElementById('btn-save-close-time').addEventListener('click', async () => {
+      const val = document.getElementById('admin-close-time')?.value;
+      if (!val) { showToast('Please select a valid date and time.', 'warning'); return; }
+      try {
+        await persistSettings({ closeTime: new Date(val).toISOString(), isManuallyClosed: false });
+        showToast('Scheduled close time updated.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to update close time.', 'error');
+      }
+    });
+
+    document.getElementById('form-default-tickets').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isRaffleClosed(state.settings)) {
+        showToast('Close the raffle before changing default tickets.', 'warning');
+        return;
+      }
+      const val = Math.floor(Number(document.getElementById('admin-default-tickets')?.value));
+      if (!Number.isFinite(val) || val < 1 || val > 25) {
+        showToast('Default tickets must be between 1 and 25.', 'warning');
+        return;
+      }
+      try {
+        await persistSettings({ defaultTickets: val });
+        showToast(`Default ticket allocation set to ${val}.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save default tickets.', 'error');
+      }
+    });
+
+    document.getElementById('btn-close-raffle').addEventListener('click', async () => {
+      try {
+        await persistSettings({ isManuallyClosed: true });
+        showToast('Raffle closed! You can now draw winners.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to close raffle.', 'error');
+      }
+    });
+
+    document.getElementById('btn-reopen-raffle').addEventListener('click', async () => {
+      try {
+        const updates = { isManuallyClosed: false };
+        if (state.settings.closeTime && new Date(state.settings.closeTime).getTime() <= Date.now()) {
+          updates.closeTime = getDefaultCloseTimeISO();
+        }
+        await persistSettings(updates);
+        showToast('Raffle reopened for entries.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to reopen raffle.', 'error');
+      }
+    });
+
+    document.getElementById('admin-allow-multiple').addEventListener('change', async (e) => {
+      try {
+        await persistSettings({ allowMultipleWins: Boolean(e.target.checked) });
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to update setting.', 'error');
+      }
+    });
+
+    document.getElementById('form-add-admin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('admin-new-email');
+      const email = normalizeEmail(input?.value);
+      if (!email) return;
+      const list = [...(state.settings.adminEmails || DEFAULT_ADMIN_EMAILS)];
+      if (list.includes(email)) { showToast(`${email} is already an admin.`, 'info'); return; }
+      list.push(email);
+      try {
+        await persistSettings({ adminEmails: list });
+        input.value = '';
+        showToast(`Added ${email} as an admin.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to add admin.', 'error');
+      }
+    });
+
+    document.getElementById('btn-draw-all').addEventListener('click', async () => {
+      if (isDrawing || !isRaffleClosed(state.settings)) return;
+      isDrawing = true;
+      renderAll();
+      try {
+        const res = await drawWinnersFn({ appId: APP_ID });
+        const drawnCount = Number(res?.data?.drawnCount) || 0;
+        showToast(
+          drawnCount > 0 ? `Drew winners for ${drawnCount} prize${drawnCount === 1 ? '' : 's'}!` : 'No eligible entries found to draw.',
+          drawnCount > 0 ? 'success' : 'warning'
+        );
+      } catch (err) {
+        console.error(err);
+        showToast(err?.message || 'Error while drawing winners.', 'error');
+      } finally {
+        isDrawing = false;
+        renderAll();
+      }
+    });
+
+    document.getElementById('btn-clear-winners').addEventListener('click', async () => {
+      try {
+        await clearWinnersFn({ appId: APP_ID });
+        showToast('Cleared all winners.', 'info');
+      } catch (err) {
+        console.error(err);
+        showToast(err?.message || 'Failed to clear winners.', 'error');
+      }
+    });
+
+    document.getElementById('btn-refresh-participants').addEventListener('click', () => {
+      loadParticipantsSnapshot(true);
+    });
+
+    document.getElementById('btn-add-prize').addEventListener('click', () => openPrizeModal());
+    document.getElementById('btn-close-prize-modal').addEventListener('click', closePrizeModal);
+    document.getElementById('btn-cancel-prize-modal').addEventListener('click', closePrizeModal);
+
+    document.getElementById('prize-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select an image file.', 'warning');
+        e.target.value = '';
+        return;
+      }
+      prizePhotoPendingFile = file;
+      prizePhotoRemoveRequested = false;
+      const previewUrl = URL.createObjectURL(file);
+      setPrizePhotoPreview(previewUrl);
+      prizePhotoPreviewObjectUrl = previewUrl;
+    });
+
+    document.getElementById('btn-remove-prize-photo').addEventListener('click', () => {
+      prizePhotoPendingFile = null;
+      prizePhotoRemoveRequested = true;
+      const photoInput = document.getElementById('prize-photo-input');
+      if (photoInput) photoInput.value = '';
+      setPrizePhotoPreview(null);
+    });
+
+    document.getElementById('form-save-prize').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('prize-edit-id').value;
+      const icon = document.getElementById('prize-icon-input').value.trim() || '🎁';
+      const title = document.getElementById('prize-title-input').value.trim();
+      const description = document.getElementById('prize-desc-input').value.trim();
+      if (!title || !description) return;
+
+      const submitBtn = document.getElementById('btn-save-prize-submit');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+      }
+
+      const existing = editId ? state.prizes.find((p) => p.id === editId) : null;
+      const prizeId = editId || `prize-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      let imageUrl = existing ? (existing.imageUrl || null) : null;
+
+      try {
+        if (prizePhotoPendingFile) {
+          const { blob: compressedBlob, contentType } = await compressPrizeImage(prizePhotoPendingFile);
+          const photoRef = prizePhotoStorageRef(prizeId);
+          await uploadBytes(photoRef, compressedBlob, {
+            contentType,
+            cacheControl: 'public, max-age=31536000, immutable'
+          });
+          imageUrl = await getDownloadURL(photoRef);
+        } else if (prizePhotoRemoveRequested && existing?.imageUrl) {
+          try {
+            await deleteObject(prizePhotoStorageRef(prizeId));
+          } catch (delErr) {
+            if (delErr?.code !== 'storage/object-not-found') {
+              console.warn('Could not delete old prize photo:', delErr);
+            }
+          }
+          imageUrl = null;
+        }
+
+        const prizeObj = {
+          id: prizeId,
+          icon,
+          title,
+          description,
+          imageUrl,
+          winner: existing ? existing.winner : null,
+          winningTicketNumber: existing ? (existing.winningTicketNumber || null) : null,
+          createdAt: existing ? existing.createdAt : Date.now()
+        };
+
+        await setDoc(prizeDocRef(prizeObj.id), prizeObj, { merge: true });
+        closePrizeModal();
+        showToast(editId ? 'Prize updated.' : 'Prize added!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(err?.message || 'Failed to save prize.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Save Prize';
+        }
+      }
+    });
+
+    document.addEventListener('click', async (event) => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+
+      if (action === 'remove-admin') {
+        const emailToRemove = normalizeEmail(btn.dataset.email);
+        const list = [...(state.settings.adminEmails || DEFAULT_ADMIN_EMAILS)];
+        if (list.length <= 1) { showToast('At least one admin must remain.', 'warning'); return; }
+        try {
+          await persistSettings({ adminEmails: list.filter((e) => e !== emailToRemove) });
+          showToast(`Removed ${emailToRemove} from admins.`, 'info');
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to remove admin.', 'error');
+        }
+      } else if (action === 'draw-single') {
+        const prizeId = btn.dataset.prizeId;
+        const prize = state.prizes.find((p) => p.id === prizeId);
+        try {
+          const res = await drawWinnersFn({ appId: APP_ID, prizeId });
+          const r = res?.data?.results?.[0];
+          if (r?.winner) {
+            showToast(`Winner for "${prize?.title || prizeId}": ${r.winnerName || r.winner}!`, 'success');
+          } else {
+            showToast('No eligible ticket entries for this prize.', 'warning');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast(err?.message || 'Failed to draw winner.', 'error');
+        }
+      } else if (action === 'edit-prize') {
+        openPrizeModal(btn.dataset.prizeId);
+      } else if (action === 'delete-prize') {
+        try {
+          await deletePrizeFn({ appId: APP_ID, prizeId: btn.dataset.prizeId });
+          if (state.participantsLoaded) await loadParticipantsSnapshot();
+          showToast('Prize deleted.', 'info');
+        } catch (err) {
+          console.error(err);
+          showToast(err?.message || 'Failed to delete prize.', 'error');
+        }
+      } else if (action === 'delete-participant') {
+        const email = normalizeEmail(btn.dataset.email);
+        if (!window.confirm(`Remove participant ${email} and all of their tickets?`)) return;
+        try {
+          await deleteParticipantFn({ appId: APP_ID, email });
+          await loadParticipantsSnapshot();
+          showToast(`Removed participant ${email}.`, 'info');
+        } catch (err) {
+          console.error(err);
+          showToast(err?.message || 'Failed to delete participant.', 'error');
+        }
+      }
+    });
+
+    // ==================== AUTH STATE ====================
+    onAuthStateChanged(auth, async (user) => {
+      if (user && user.email) {
+        const email = normalizeEmail(user.email);
+        if (!email.endsWith(`@${DEFAULT_ALLOWED_DOMAIN}`)) {
+          await signOut(auth);
+          showAuthNotice(`Access is restricted to @${DEFAULT_ALLOWED_DOMAIN} accounts.`);
+          renderAll();
+          return;
+        }
+        state.currentUserEmail = email;
+        detachListeners();
+
+        unsubSettings = onSnapshot(
+          settingsDocRef(),
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              state.settings = {
+                raffleTitle: typeof data.raffleTitle === 'string' && data.raffleTitle.trim() ? data.raffleTitle.trim() : DEFAULT_RAFFLE_TITLE,
+                defaultTickets: Number(data.defaultTickets) || 5,
+                isManuallyClosed: Boolean(data.isManuallyClosed),
+                closeTime: data.closeTime || null,
+                allowMultipleWins: Boolean(data.allowMultipleWins),
+                allowedDomain: DEFAULT_ALLOWED_DOMAIN,
+                adminEmails: Array.isArray(data.adminEmails) && data.adminEmails.length > 0
+                  ? data.adminEmails.map(normalizeEmail)
+                  : [...DEFAULT_ADMIN_EMAILS]
+              };
+            }
+            if (isUserAdmin(email, state.settings.adminEmails)) {
+              ensureInitialConfigIfAdmin(email);
+              attachAdminDataListeners();
+            }
+            renderAll();
+          },
+          (err) => console.error('Settings listener error:', err)
+        );
+      } else {
+        detachListeners();
+        state.currentUserEmail = null;
+        renderAll();
+      }
+    });
+
+    renderAll();
+    setInterval(() => renderHeaderStatus(state.settings, state.prizes, 'Admin'), 1000);
+  </script>
+</body>
+</html>

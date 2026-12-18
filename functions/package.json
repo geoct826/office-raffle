@@ -1,0 +1,12 @@
+{
+  "name": "summit-raffle-functions",
+  "description": "Cloud Functions for Summit Raffle (secure ticket allocation & cryptographic winner drawing)",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.2.0",
+    "firebase-functions": "^6.3.2"
+  }
+}
